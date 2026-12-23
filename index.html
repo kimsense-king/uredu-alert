@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>보결 알림 내역</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border-bottom: 1px solid #ddd; padding: 10px 8px; text-align: left; }
+    th { background: #f6f7f9; }
+  </style>
+</head>
+<body>
+  <h1>보결 요청 알림 내역</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>요청 학교명</th>
+        <th>요청 학년 또는 업무</th>
+        <th>요청 일자</th>
+      </tr>
+    </thead>
+    <tbody id="list"></tbody>
+  </table>
+  <script>
+    fetch('./alerts.json?t=' + Date.now())
+      .then((r) => r.json())
+      .then((items) => {
+        const tbody = document.getElementById('list');
+        if (!items.length) {
+          tbody.innerHTML = '<tr><td colspan="3">표시할 알림이 없습니다.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map((x) => `
+          <tr>
+            <td>${x.reqSchool ?? ''}</td>
+            <td>${x.reqGradeOrTask ?? ''}</td>
+            <td>${x.reqDate ?? ''}</td>
+          </tr>
+        `).join('');
+      });
+  </script>
+</body>
+</html>
